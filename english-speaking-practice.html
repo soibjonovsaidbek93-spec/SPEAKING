@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SpeakUp · English Fluency Trainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1A3A5C;
+    --blue: #378ADD;
+    --blue-light: #E6F1FB;
+    --blue-mid: #B5D4F4;
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --red: #E24B4A;
+    --red-light: #FCEBEB;
+    --gray: #F1EFE8;
+    --gray-dark: #5F5E5A;
+    --text: #1a1a1a;
+    --text-muted: #666;
+    --text-hint: #999;
+    --border: rgba(0,0,0,0.1);
+    --surface: #fff;
+    --bg: #f5f7fa;
+    --sidebar-w: 300px;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── TOP NAV ── */
+  .topnav {
+    background: var(--navy);
+    color: #fff;
+    padding: 0 24px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(26,58,92,0.18);
+  }
+  .nav-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-brand span { color: var(--blue); }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-badge {
+    background: rgba(55,138,221,0.2);
+    color: #B5D4F4;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(55,138,221,0.3);
+  }
+  .menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: flex;
+    min-height: calc(100vh - 58px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: sticky;
+    top: 58px;
+    height: calc(100vh - 58px);
+    overflow: hidden;
+  }
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 49;
+  }
+  .sidebar-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .sidebar-header h2 {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .search-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--blue); }
+  .topic-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+  .topic-list::-webkit-scrollbar { width: 4px; }
+  .topic-list::-webkit-scrollbar-thumb { background: var(--blue-mid); border-radius: 4px; }
+  .cat-group { margin-bottom: 4px; }
+  .cat-label {
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-hint);
+    padding: 8px 8px 4px;
+  }
+  .topic-btn {
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s, color 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1.3;
+  }
+  .topic-btn:hover { background: var(--blue-light); color: var(--navy); }
+  .topic-btn.active { background: var(--navy); color: #fff; }
+  .topic-btn .topic-icon { font-size: 15px; flex-shrink: 0; }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    padding: 28px 32px;
+    max-width: 900px;
+    min-width: 0;
+  }
+
+  /* ── TOPIC CARD ── */
+  .topic-card {
+    background: var(--navy);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+  }
+  .topic-card::before {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 200px; height: 200px;
+    background: rgba(55,138,221,0.15);
+    border-radius: 50%;
+  }
+  .topic-card::after {
+    content: '';
+    position: absolute;
+    right: 80px; bottom: -50px;
+    width: 120px; height: 120px;
+    background: rgba(55,138,221,0.08);
+    border-radius: 50%;
+  }
+  .topic-eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #85B7EB;
+    margin-bottom: 8px;
+  }
+  .topic-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .topic-prompt {
+    font-size: 14px;
+    color: #B5D4F4;
+    line-height: 1.6;
+    max-width: 540px;
+    position: relative;
+  }
+  .topic-tags {
+    display: flex;
+    gap: 6px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .topic-tag {
+    background: rgba(55,138,221,0.2);
+    color: #B5D4F4;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(55,138,221,0.3);
+  }
+  .random-btn {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    border-radius: var(--radius-sm);
+    padding: 7px 14px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
+    z-index: 1;
+  }
+  .random-btn:hover { background: rgba(255,255,255,0.2); }
+
+  /* ── DIFFICULTY ── */
+  .diff-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .diff-chip {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .diff-chip.active-easy { background: var(--teal-light); border-color: var(--teal); color: var(--teal); }
+  .diff-chip.active-medium { background: var(--amber-light); border-color: var(--amber); color: var(--amber); }
+  .diff-chip.active-hard { background: var(--red-light); border-color: var(--red); color: var(--red); }
+
+  /* ── RECORDER ── */
+  .recorder-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .rec-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .rec-title { font-size: 15px; font-weight: 500; }
+  .timer-display {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 2px;
+  }
+  .timer-display.recording { color: var(--red); }
+
+  .waveform-wrap {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 16px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .wave-bar {
+    width: 3px;
+    background: var(--blue-mid);
+    border-radius: 3px;
+    height: 8px;
+    transition: height 0.08s ease;
+  }
+  .wave-bar.active { background: var(--blue); }
+
+  .rec-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-rec {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 28px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-rec:hover { opacity: 0.88; }
+  .btn-rec:active { transform: scale(0.97); }
+  .btn-rec.recording { background: var(--gray-dark); }
+  .rec-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #fff;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .btn-secondary {
+    background: none;
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    border-radius: 50px;
+    padding: 11px 20px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s;
+  }
+  .btn-secondary:hover { background: var(--bg); }
+  .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 24px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── NOTES / MISTAKES ── */
+  .notes-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .notes-card h3 { font-size: 15px; font-weight: 500; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .note-field label { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 6px; }
+  .note-field textarea, .note-field select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    min-height: 80px;
+  }
+  .note-field textarea:focus, .note-field select:focus { border-color: var(--blue); }
+  .note-field select { min-height: unset; height: 40px; }
+  .mistake-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .m-tag {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .m-tag.sel-grammar { background: var(--red-light); border-color: var(--red); color: var(--red); }
+  .m-tag.sel-vocab { background: var(--amber-light); border-color: var(--amber); color: var(--amber); }
+  .m-tag.sel-pronunciation { background: var(--blue-light); border-color: var(--blue); color: var(--navy); }
+  .m-tag.sel-fluency { background: var(--teal-light); border-color: var(--teal); color: var(--teal); }
+  .m-tag.sel-structure { background: var(--gray); border-color: var(--gray-dark); color: var(--gray-dark); }
+
+  /* ── HISTORY ── */
+  .history-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .history-head h3 { font-size: 15px; font-weight: 500; }
+  .history-list { display: flex; flex-direction: column; gap: 10px; }
+  .history-item {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hist-info { flex: 1; min-width: 0; }
+  .hist-topic { font-size: 13px; font-weight: 500; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hist-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 10px; flex-wrap: wrap; }
+  .hist-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+  .hist-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .hist-tag.grammar { background: var(--red-light); color: var(--red); }
+  .hist-tag.vocab { background: var(--amber-light); color: var(--amber); }
+  .hist-tag.pronunciation { background: var(--blue-light); color: var(--navy); }
+  .hist-tag.fluency { background: var(--teal-light); color: var(--teal); }
+  .hist-tag.structure { background: var(--gray); color: var(--gray-dark); }
+  .hist-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .hist-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: var(--radius-sm);
+    padding: 5px 10px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .hist-btn:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .hist-btn.del:hover { background: var(--red); border-color: var(--red); }
+  .empty-state { text-align: center; padding: 32px; color: var(--text-hint); font-size: 14px; }
+
+  /* ── STATS ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--navy); }
+  .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--navy);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    max-width: 280px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: var(--teal); }
+  .toast.error { background: var(--red); }
+
+  /* ── AUDIO PLAYER ── */
+  audio { width: 100%; border-radius: var(--radius-sm); margin-top: 8px; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    .menu-toggle { display: block; }
+    .sidebar {
+      position: fixed;
+      top: 58px;
+      left: -100%;
+      z-index: 50;
+      transition: left 0.3s;
+      height: calc(100vh - 58px);
+    }
+    .sidebar.open { left: 0; }
+    .sidebar-overlay.open { display: block; }
+    .main { padding: 16px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .notes-grid { grid-template-columns: 1fr; }
+    .topic-title { font-size: 22px; }
+    .timer-display { font-size: 22px; }
+    .hist-actions { width: 100%; }
+  }
+
+  @media (max-width: 480px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .rec-controls { gap: 8px; }
+    .btn-rec, .btn-primary { padding: 10px 18px; font-size: 13px; }
+  }
+
+  .spinner {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .saving-indicator { font-size: 12px; color: var(--text-hint); display: flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="nav-brand">Speak<span>Up</span></div>
+  <div class="nav-right">
+    <span class="nav-badge" id="conn-badge">Connecting...</span>
+    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+  </div>
+</nav>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2>100 Topics</h2>
+      <input class="search-input" type="text" placeholder="Search topics..." oninput="filterTopics(this.value)" id="search-box">
+    </div>
+    <div class="topic-list" id="topic-list"></div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-sessions">0</div>
+        <div class="stat-label">Sessions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-minutes">0</div>
+        <div class="stat-label">Minutes spoken</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-topics">0</div>
+        <div class="stat-label">Topics covered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-streak">0</div>
+        <div class="stat-label">Day streak</div>
+      </div>
+    </div>
+
+    <!-- TOPIC CARD -->
+    <div class="topic-card">
+      <button class="random-btn" onclick="pickRandom()">🎲 Random topic</button>
+      <div class="topic-eyebrow" id="t-eyebrow">Select a topic</div>
+      <div class="topic-title" id="t-title">Choose from the sidebar</div>
+      <div class="topic-prompt" id="t-prompt">Pick any topic from the left panel to begin your speaking exercise.</div>
+      <div class="topic-tags" id="t-tags"></div>
+    </div>
+
+    <!-- DIFFICULTY -->
+    <div class="diff-row">
+      <button class="diff-chip active-easy" id="d-easy" onclick="setDiff('easy')">🟢 Easy · 30s</button>
+      <button class="diff-chip" id="d-medium" onclick="setDiff('medium')">🟡 Medium · 60s</button>
+      <button class="diff-chip" id="d-hard" onclick="setDiff('hard')">🔴 Hard · 90s</button>
+    </div>
+
+    <!-- RECORDER -->
+    <div class="recorder-card">
+      <div class="rec-top">
+        <div class="rec-title">🎙 Voice recorder</div>
+        <div class="timer-display" id="timer-disp">00:00</div>
+      </div>
+
+      <div class="waveform-wrap" id="waveform"></div>
+
+      <div class="rec-controls">
+        <button class="btn-rec" id="rec-btn" onclick="toggleRecording()">
+          <span class="rec-dot" style="display:none" id="rec-dot"></span>
+          <span id="rec-label">● Start recording</span>
+        </button>
+        <button class="btn-secondary" id="play-btn" onclick="playLast()" disabled>▶ Play back</button>
+        <button class="btn-secondary" id="dl-btn" onclick="downloadRec()" disabled>⬇ Download</button>
+      </div>
+
+      <div id="audio-player-wrap" style="margin-top:12px; display:none;">
+        <audio id="audio-player" controls></audio>
+      </div>
+    </div>
+
+    <!-- NOTES & MISTAKES -->
+    <div class="notes-card">
+      <h3>📝 Session notes & mistake tracking</h3>
+      <div class="notes-grid">
+        <div class="note-field">
+          <label>What went well?</label>
+          <textarea id="note-good" placeholder="e.g. I used good connectors, I didn't pause too much..."></textarea>
+        </div>
+        <div class="note-field">
+          <label>What to improve?</label>
+          <textarea id="note-improve" placeholder="e.g. I need to work on my th pronunciation..."></textarea>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:8px;">Mistake categories (tap to tag)</label>
+        <div class="mistake-tags">
+          <button class="m-tag" id="tag-grammar" onclick="toggleTag('grammar')">Grammar</button>
+          <button class="m-tag" id="tag-vocab" onclick="toggleTag('vocab')">Vocabulary</button>
+          <button class="m-tag" id="tag-pronunciation" onclick="toggleTag('pronunciation')">Pronunciation</button>
+          <button class="m-tag" id="tag-fluency" onclick="toggleTag('fluency')">Fluency</button>
+          <button class="m-tag" id="tag-structure" onclick="toggleTag('structure')">Sentence structure</button>
+        </div>
+      </div>
+
+      <div style="margin-top:16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="saveSession()" id="save-btn">💾 Save session</button>
+        <div class="saving-indicator" id="saving-ind" style="display:none"><div class="spinner"></div> Saving...</div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="history-card">
+      <div class="history-head">
+        <h3>📂 Session history</h3>
+        <button class="btn-secondary" onclick="loadHistory()" style="font-size:12px; padding:6px 14px;">🔄 Refresh</button>
+      </div>
+      <div class="history-list" id="history-list">
+        <div class="empty-state">No sessions yet. Record your first one above!</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- FIREBASE + APP SCRIPT -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, push, onValue, remove, query, orderByChild } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  databaseURL: "https://speaking-e75e7-default-rtdb.firebaseio.com/"
+};
+
+let db;
+try {
+  const app = initializeApp(firebaseConfig);
+  db = getDatabase(app);
+  document.getElementById('conn-badge').textContent = '🟢 Connected';
+  document.getElementById('conn-badge').style.background = 'rgba(29,158,117,0.25)';
+  document.getElementById('conn-badge').style.color = '#9FE1CB';
+} catch(e) {
+  document.getElementById('conn-badge').textContent = '🔴 Offline';
+  showToast('Firebase connection failed. Sessions will save locally.', 'error');
+}
+
+// ── TOPICS DATA ──
+const TOPICS = [
+  { cat: "Family & Relationships", icon: "👨‍👩‍👧", items: [
+    { name: "My family", prompt: "Describe your family members — who they are, what they do, what they're like.", tags: ["people","home"] },
+    { name: "Friendship", prompt: "What makes a good friend? Describe someone you are close to.", tags: ["social"] },
+    { name: "Childhood memories", prompt: "Share a happy memory from when you were young.", tags: ["past","personal"] },
+    { name: "Marriage & relationships", prompt: "What do you think makes a healthy relationship?", tags: ["social"] },
+    { name: "Siblings & siblings rivalry", prompt: "Talk about a time you disagreed with a family member.", tags: ["conflict","family"] },
+    { name: "Grandparents & traditions", prompt: "Describe a family tradition or something you learned from an older relative.", tags: ["culture","family"] },
+    { name: "Having children", prompt: "What are the biggest challenges and joys of raising children?", tags: ["parenting"] },
+  ]},
+  { cat: "Daily Life", icon: "🌅", items: [
+    { name: "My morning routine", prompt: "Walk me through everything you do from waking up to leaving home.", tags: ["habits","daily"] },
+    { name: "Cooking at home", prompt: "Do you enjoy cooking? Describe a meal you know how to make.", tags: ["food","home"] },
+    { name: "Shopping habits", prompt: "Where and how do you shop? Online or in stores?", tags: ["consumer"] },
+    { name: "Public transport", prompt: "How do you get around your city? What's the transport like?", tags: ["city","travel"] },
+    { name: "My neighborhood", prompt: "Describe where you live. What do you like and dislike about it?", tags: ["home","city"] },
+    { name: "Weekends", prompt: "What do you typically do on weekends? How do you recharge?", tags: ["leisure"] },
+    { name: "Time management", prompt: "Do you think you manage your time well? What helps you stay organized?", tags: ["productivity"] },
+  ]},
+  { cat: "Work & Career", icon: "💼", items: [
+    { name: "My job or studies", prompt: "Describe what you do every day for work or school.", tags: ["career","education"] },
+    { name: "Dream career", prompt: "If you could do any job, what would it be and why?", tags: ["ambition"] },
+    { name: "Work-life balance", prompt: "Do you think people in your country work too much?", tags: ["culture","career"] },
+    { name: "A difficult coworker", prompt: "Have you ever had trouble working with someone? How did you handle it?", tags: ["conflict","career"] },
+    { name: "Remote work", prompt: "What are the advantages and disadvantages of working from home?", tags: ["modern","career"] },
+    { name: "Job interviews", prompt: "Have you ever had a job interview? What was it like?", tags: ["career"] },
+    { name: "Salary and success", prompt: "How do you define a successful career?", tags: ["values","career"] },
+  ]},
+  { cat: "Education", icon: "📚", items: [
+    { name: "School days", prompt: "What was your school like? What did you enjoy or dislike?", tags: ["past","education"] },
+    { name: "Learning a language", prompt: "What challenges do you face when learning English?", tags: ["language"] },
+    { name: "University life", prompt: "Did you go to university? What was the experience like?", tags: ["education"] },
+    { name: "Online learning", prompt: "Have you taken any online courses? Do you prefer online or in-person?", tags: ["technology","education"] },
+    { name: "A teacher who inspired you", prompt: "Tell me about a teacher who made a difference in your life.", tags: ["people","past"] },
+    { name: "Reading habits", prompt: "Do you enjoy reading? What kind of books do you prefer?", tags: ["leisure","learning"] },
+    { name: "The education system", prompt: "What would you change about education in your country?", tags: ["society","opinion"] },
+  ]},
+  { cat: "Travel & Places", icon: "✈️", items: [
+    { name: "A trip I loved", prompt: "Describe one of the best trips you have ever taken.", tags: ["travel","memories"] },
+    { name: "My home city or country", prompt: "Describe where you are from to someone who has never been there.", tags: ["culture","place"] },
+    { name: "Dream destination", prompt: "Where in the world would you most like to visit and why?", tags: ["travel","aspiration"] },
+    { name: "Cultural differences", prompt: "Have you experienced culture shock? How did it feel?", tags: ["culture"] },
+    { name: "Hotels vs home stays", prompt: "Do you prefer hotels, Airbnb, or staying with locals when you travel?", tags: ["travel","opinion"] },
+    { name: "Solo travel", prompt: "Would you travel alone? What would be exciting or scary about it?", tags: ["independence","travel"] },
+    { name: "A place that surprised you", prompt: "Talk about a place that was completely different from what you expected.", tags: ["travel","reflection"] },
+  ]},
+  { cat: "Food & Health", icon: "🥗", items: [
+    { name: "Favorite foods", prompt: "What are your top 3 favorite foods and what makes them special?", tags: ["food","personal"] },
+    { name: "Healthy eating", prompt: "Do you try to eat healthily? What's easy or hard about it?", tags: ["health","habits"] },
+    { name: "Local cuisine", prompt: "Describe a traditional dish from your country.", tags: ["culture","food"] },
+    { name: "Restaurants vs cooking at home", prompt: "Which do you prefer and why?", tags: ["food","lifestyle"] },
+    { name: "Exercise and fitness", prompt: "How do you stay active? Do you enjoy exercise?", tags: ["health","habits"] },
+    { name: "Mental health", prompt: "How do you take care of your mental wellbeing?", tags: ["health","personal"] },
+    { name: "Food allergies or diets", prompt: "Do you follow any special diet? What do people think about food in your culture?", tags: ["food","culture"] },
+  ]},
+  { cat: "Technology", icon: "💻", items: [
+    { name: "Social media", prompt: "How does social media affect your daily life?", tags: ["tech","modern"] },
+    { name: "Smartphones", prompt: "Could you survive a week without your phone?", tags: ["tech","habits"] },
+    { name: "Artificial intelligence", prompt: "What do you think about AI? Is it exciting or scary?", tags: ["tech","future"] },
+    { name: "Video games", prompt: "Do you or did you play video games? What do you think about gaming?", tags: ["leisure","tech"] },
+    { name: "Privacy online", prompt: "Are you concerned about your data and privacy on the internet?", tags: ["tech","society"] },
+    { name: "Working with technology", prompt: "Which technology tools do you use most in your daily life or work?", tags: ["tech","career"] },
+    { name: "The future of technology", prompt: "What technology do you think will change our lives in 10 years?", tags: ["tech","future"] },
+  ]},
+  { cat: "Entertainment", icon: "🎬", items: [
+    { name: "My favorite film", prompt: "Describe a movie you love and explain why it stayed with you.", tags: ["film","leisure"] },
+    { name: "Music I love", prompt: "What kind of music do you listen to? Talk about a song that means something to you.", tags: ["music","personal"] },
+    { name: "TV shows and series", prompt: "Are you watching anything right now? Tell me about it.", tags: ["media","leisure"] },
+    { name: "Books vs movies", prompt: "Do you prefer reading the book or watching the adaptation?", tags: ["opinion","media"] },
+    { name: "Live events", prompt: "Have you been to a concert, sports event or theatre? Describe it.", tags: ["experience","social"] },
+    { name: "Hobbies", prompt: "What hobbies do you have? How did you discover them?", tags: ["leisure","personal"] },
+    { name: "A funny experience", prompt: "Tell a story about something funny that happened to you.", tags: ["humor","storytelling"] },
+  ]},
+  { cat: "Society & Opinion", icon: "🌍", items: [
+    { name: "Climate change", prompt: "What do you think about climate change? What can individuals do?", tags: ["environment","opinion"] },
+    { name: "Gender equality", prompt: "Do you think men and women are treated equally in your country?", tags: ["society","opinion"] },
+    { name: "Immigration", prompt: "What are the benefits and challenges of immigration?", tags: ["society","culture"] },
+    { name: "Poverty and inequality", prompt: "What do you think causes poverty? How can society address it?", tags: ["society","ethics"] },
+    { name: "Democracy and politics", prompt: "How interested are you in politics? Do you think voting matters?", tags: ["society","politics"] },
+    { name: "Animal rights", prompt: "How should humans treat animals? Do you eat meat?", tags: ["ethics","society"] },
+    { name: "The future of humanity", prompt: "Are you optimistic or pessimistic about the future of the world?", tags: ["philosophy","opinion"] },
+  ]},
+  { cat: "Personal Growth", icon: "🌱", items: [
+    { name: "My biggest fear", prompt: "What is something you are genuinely afraid of and why?", tags: ["personal","reflection"] },
+    { name: "A goal I'm working toward", prompt: "What is a personal or professional goal you have right now?", tags: ["ambition","personal"] },
+    { name: "A mistake I learned from", prompt: "Describe a mistake and what you took away from it.", tags: ["reflection","growth"] },
+    { name: "What makes me happy", prompt: "Name three things in your life that genuinely make you happy.", tags: ["wellbeing","personal"] },
+    { name: "Self-confidence", prompt: "In what situations do you feel confident? When do you feel less so?", tags: ["personal","mindset"] },
+    { name: "My values", prompt: "What are the most important values in your life?", tags: ["philosophy","personal"] },
+    { name: "Advice to my younger self", prompt: "If you could go back, what would you tell your 15-year-old self?", tags: ["reflection","wisdom"] },
+  ]},
+  { cat: "Nature & Environment", icon: "🌿", items: [
+    { name: "My favorite season", prompt: "What is your favorite time of year and why?", tags: ["nature","personal"] },
+    { name: "Animals", prompt: "What is your favorite animal? Do you have or have you had a pet?", tags: ["nature","personal"] },
+    { name: "Natural disasters", prompt: "Have you experienced a natural disaster? How did people respond?", tags: ["experience","environment"] },
+    { name: "Parks and outdoor spaces", prompt: "Do you spend time in nature? Describe a natural place you love.", tags: ["nature","wellbeing"] },
+    { name: "Recycling and sustainability", prompt: "Are you conscious about the environment in your daily choices?", tags: ["environment","habits"] },
+    { name: "The ocean", prompt: "What do you think of the sea? Have you ever been diving or surfing?", tags: ["nature","travel"] },
+  ]},
+  { cat: "Language & Culture", icon: "🗣️", items: [
+    { name: "English in my life", prompt: "Why are you learning English? How has it helped you?", tags: ["language","personal"] },
+    { name: "Accents and dialects", prompt: "Do you find some English accents easier to understand than others?", tags: ["language"] },
+    { name: "Idioms and slang", prompt: "What is an English phrase you find strange or interesting?", tags: ["language","humor"] },
+    { name: "Cultural customs", prompt: "Explain a custom from your culture that foreigners might find unusual.", tags: ["culture"] },
+    { name: "Festivals and celebrations", prompt: "Describe the most important festival or celebration in your country.", tags: ["culture","tradition"] },
+    { name: "Art and architecture", prompt: "What style of art or architecture do you find most beautiful?", tags: ["culture","aesthetics"] },
+  ]},
+];
+
+let allTopics = [];
+let selectedTopic = null;
+let currentDiff = 'easy';
+let selectedTags = [];
+let mediaRecorder = null;
+let audioChunks = [];
+let lastBlob = null;
+let timerInterval = null;
+let seconds = 0;
+let isRecording = false;
+let analyser = null;
+let animFrame = null;
+let waveInterval = null;
+const LIMITS = { easy: 30, medium: 60, hard: 90 };
+
+// Build wave bars
+const wf = document.getElementById('waveform');
+const BAR_COUNT = 48;
+for (let i = 0; i < BAR_COUNT; i++) {
+  const b = document.createElement('div');
+  b.className = 'wave-bar';
+  wf.appendChild(b);
+}
+
+function buildTopics() {
+  const list = document.getElementById('topic-list');
+  list.innerHTML = '';
+  allTopics = [];
+  TOPICS.forEach(cat => {
+    const group = document.createElement('div');
+    group.className = 'cat-group';
+    const label = document.createElement('div');
+    label.className = 'cat-label';
+    label.textContent = cat.icon + ' ' + cat.cat;
+    group.appendChild(label);
+    cat.items.forEach((item, i) => {
+      const globalIdx = allTopics.length;
+      allTopics.push({ ...item, cat: cat.cat, icon: cat.icon });
+      const btn = document.createElement('button');
+      btn.className = 'topic-btn';
+      btn.dataset.idx = globalIdx;
+      btn.innerHTML = `<span class="topic-icon">${cat.icon}</span>${item.name}`;
+      btn.onclick = () => selectTopic(globalIdx);
+      group.appendChild(btn);
+    });
+    list.appendChild(group);
+  });
+}
+
+function filterTopics(q) {
+  const btns = document.querySelectorAll('.topic-btn');
+  const groups = document.querySelectorAll('.cat-group');
+  const lq = q.toLowerCase();
+  btns.forEach(btn => {
+    const show = !q || btn.textContent.toLowerCase().includes(lq);
+    btn.style.display = show ? '' : 'none';
+  });
+  groups.forEach(group => {
+    const visible = [...group.querySelectorAll('.topic-btn')].some(b => b.style.display !== 'none');
+    group.style.display = visible ? '' : 'none';
+  });
+}
+
+function selectTopic(idx) {
+  selectedTopic = allTopics[idx];
+  document.querySelectorAll('.topic-btn').forEach(b => b.classList.toggle('active', +b.dataset.idx === idx));
+  document.getElementById('t-eyebrow').textContent = selectedTopic.cat;
+  document.getElementById('t-title').textContent = selectedTopic.name;
+  document.getElementById('t-prompt').textContent = selectedTopic.prompt;
+  const tagsEl = document.getElementById('t-tags');
+  tagsEl.innerHTML = (selectedTopic.tags || []).map(t => `<span class="topic-tag">${t}</span>`).join('');
+  if (window.innerWidth <= 768) toggleSidebar();
+}
+
+function pickRandom() {
+  const idx = Math.floor(Math.random() * allTopics.length);
+  selectTopic(idx);
+  document.querySelectorAll('.topic-btn')[idx]?.scrollIntoView({ block: 'nearest' });
+}
+
+function setDiff(d) {
+  currentDiff = d;
+  ['easy','medium','hard'].forEach(x => {
+    const el = document.getElementById('d-' + x);
+    el.className = 'diff-chip' + (x === d ? ` active-${x}` : '');
+  });
+  if (!isRecording) resetTimer();
+}
+
+function resetTimer() {
+  document.getElementById('timer-disp').textContent = '00:00';
+  document.getElementById('timer-disp').className = 'timer-display';
+}
+
+async function toggleRecording() {
+  if (isRecording) {
+    stopRecording();
+  } else {
+    await startRecording();
+  }
+}
+
+async function startRecording() {
+  if (!selectedTopic) { showToast('Please select a topic first!', 'error'); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const options = MediaRecorder.isTypeSupported('audio/webm') ? { mimeType: 'audio/webm' } : {};
+    mediaRecorder = new MediaRecorder(stream, options);
+    audioChunks = [];
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const mime = mediaRecorder.mimeType || 'audio/webm';
+      lastBlob = new Blob(audioChunks, { type: mime });
+      const url = URL.createObjectURL(lastBlob);
+      const player = document.getElementById('audio-player');
+      player.src = url;
+      document.getElementById('audio-player-wrap').style.display = 'block';
+      document.getElementById('play-btn').disabled = false;
+      document.getElementById('dl-btn').disabled = false;
+      stream.getTracks().forEach(t => t.stop());
+    };
+
+    // Audio analyser for waveform
+    const ctx = new AudioContext();
+    const source = ctx.createMediaStreamSource(stream);
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 64;
+    source.connect(analyser);
+    animateWave();
+
+    mediaRecorder.start(100);
+    isRecording = true;
+    seconds = 0;
+    document.getElementById('rec-dot').style.display = 'inline-block';
+    document.getElementById('rec-label').textContent = 'Stop recording';
+    document.getElementById('rec-btn').classList.add('recording');
+    document.getElementById('timer-disp').className = 'timer-display recording';
+
+    const limit = LIMITS[currentDiff];
+    timerInterval = setInterval(() => {
+      seconds++;
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      document.getElementById('timer-disp').textContent = `${m}:${s}`;
+      if (seconds >= limit) stopRecording();
+    }, 1000);
+
+  } catch (err) {
+    showToast('Microphone access denied. Please allow microphone permissions.', 'error');
+  }
+}
+
+function stopRecording() {
+  if (!mediaRecorder) return;
+  isRecording = false;
+  clearInterval(timerInterval);
+  cancelAnimationFrame(animFrame);
+  clearInterval(waveInterval);
+  // reset bars
+  document.querySelectorAll('.wave-bar').forEach(b => { b.style.height = '8px'; b.classList.remove('active'); });
+  mediaRecorder.stop();
+  document.getElementById('rec-dot').style.display = 'none';
+  document.getElementById('rec-label').textContent = '● Start recording';
+  document.getElementById('rec-btn').classList.remove('recording');
+  document.getElementById('timer-disp').className = 'timer-display';
+}
+
+function animateWave() {
+  const bars = document.querySelectorAll('.wave-bar');
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  function draw() {
+    animFrame = requestAnimationFrame(draw);
+    analyser.getByteFrequencyData(data);
+    bars.forEach((bar, i) => {
+      const val = data[i % data.length] || 0;
+      const h = Math.max(4, (val / 255) * 56);
+      bar.style.height = h + 'px';
+      bar.classList.toggle('active', val > 30);
+    });
+  }
+  draw();
+}
+
+function playLast() {
+  document.getElementById('audio-player').play();
+}
+
+function downloadRec() {
+  if (!lastBlob) return;
+  const a = document.createElement('a');
+  const ext = lastBlob.type.includes('webm') ? 'webm' : 'mp3';
+  a.href = URL.createObjectURL(lastBlob);
+  a.download = `speakup-${selectedTopic?.name.replace(/\s+/g,'_') || 'session'}-${Date.now()}.${ext}`;
+  a.click();
+}
+
+function toggleTag(tag) {
+  const idx = selectedTags.indexOf(tag);
+  const el = document.getElementById('tag-' + tag);
+  if (idx > -1) {
+    selectedTags.splice(idx, 1);
+    el.className = 'm-tag';
+  } else {
+    selectedTags.push(tag);
+    el.className = `m-tag sel-${tag}`;
+  }
+}
+
+async function saveSession() {
+  if (!selectedTopic) { showToast('Select a topic first!', 'error'); return; }
+  const good = document.getElementById('note-good').value.trim();
+  const improve = document.getElementById('note-improve').value.trim();
+
+  const session = {
+    topic: selectedTopic.name,
+    category: selectedTopic.cat,
+    difficulty: currentDiff,
+    duration: seconds,
+    mistakes: [...selectedTags],
+    noteGood: good,
+    noteImprove: improve,
+    timestamp: Date.now(),
+    date: new Date().toLocaleDateString()
+  };
+
+  document.getElementById('save-btn').disabled = true;
+  document.getElementById('saving-ind').style.display = 'flex';
+
+  try {
+    if (db) {
+      await push(ref(db, 'sessions'), session);
+      showToast('Session saved to Firebase!', 'success');
+    } else {
+      let local = JSON.parse(localStorage.getItem('speakup_sessions') || '[]');
+      local.unshift(session);
+      localStorage.setItem('speakup_sessions', JSON.stringify(local));
+      showToast('Saved locally (offline mode)', 'success');
+    }
+    clearForm();
+    loadHistory();
+    updateStats();
+  } catch(e) {
+    showToast('Save failed. Trying local...', 'error');
+    let local = JSON.parse(localStorage.getItem('speakup_sessions') || '[]');
+    local.unshift(session);
+    localStorage.setItem('speakup_sessions', JSON.stringify(local));
+  }
+
+  document.getElementById('save-btn').disabled = false;
+  document.getElementById('saving-ind').style.display = 'none';
+}
+
+function clearForm() {
+  document.getElementById('note-good').value = '';
+  document.getElementById('note-improve').value = '';
+  selectedTags = [];
+  ['grammar','vocab','pronunciation','fluency','structure'].forEach(t => {
+    document.getElementById('tag-'+t).className = 'm-tag';
+  });
+}
+
+let allSessions = [];
+
+function loadHistory() {
+  if (db) {
+    const sessRef = query(ref(db, 'sessions'), orderByChild('timestamp'));
+    onValue(sessRef, snap => {
+      allSessions = [];
+      snap.forEach(child => allSessions.unshift({ id: child.key, ...child.val() }));
+      renderHistory(allSessions);
+      updateStats();
+    }, { onlyOnce: true });
+  } else {
+    allSessions = JSON.parse(localStorage.getItem('speakup_sessions') || '[]');
+    renderHistory(allSessions);
+    updateStats();
+  }
+}
+
+function renderHistory(sessions) {
+  const el = document.getElementById('history-list');
+  if (!sessions.length) {
+    el.innerHTML = '<div class="empty-state">No sessions yet. Record your first one above!</div>';
+    return;
+  }
+  el.innerHTML = sessions.slice(0, 20).map(s => {
+    const dur = s.duration ? `${Math.floor(s.duration/60)}m ${s.duration%60}s` : '—';
+    const tags = (s.mistakes||[]).map(m => `<span class="hist-tag ${m}">${m}</span>`).join('');
+    return `<div class="history-item">
+      <div class="hist-info">
+        <div class="hist-topic">${s.topic}</div>
+        <div class="hist-meta">
+          <span>${s.date || '—'}</span>
+          <span>⏱ ${dur}</span>
+          <span>📊 ${s.difficulty || '—'}</span>
+        </div>
+        ${tags ? `<div class="hist-tags">${tags}</div>` : ''}
+        ${s.noteImprove ? `<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">💡 ${s.noteImprove}</div>` : ''}
+      </div>
+      <div class="hist-actions">
+        <button class="hist-btn del" onclick="deleteSession('${s.id}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function deleteSession(id) {
+  if (!confirm('Delete this session?')) return;
+  try {
+    if (db) {
+      await remove(ref(db, 'sessions/' + id));
+      showToast('Session deleted', '');
+      loadHistory();
+    } else {
+      allSessions = allSessions.filter(s => s.id !== id);
+      localStorage.setItem('speakup_sessions', JSON.stringify(allSessions));
+      renderHistory(allSessions);
+    }
+  } catch(e) { showToast('Could not delete', 'error'); }
+}
+
+function updateStats() {
+  const sessions = allSessions;
+  document.getElementById('stat-sessions').textContent = sessions.length;
+  const totalSec = sessions.reduce((a, s) => a + (s.duration || 0), 0);
+  document.getElementById('stat-minutes').textContent = Math.floor(totalSec / 60);
+  const unique = new Set(sessions.map(s => s.topic)).size;
+  document.getElementById('stat-topics').textContent = unique;
+
+  // streak
+  const dates = [...new Set(sessions.map(s => s.date))].sort().reverse();
+  let streak = 0;
+  const today = new Date().toLocaleDateString();
+  const yesterday = new Date(Date.now() - 86400000).toLocaleDateString();
+  if (dates[0] === today || dates[0] === yesterday) {
+    for (let i = 0; i < dates.length; i++) {
+      const d = new Date(Date.now() - i * 86400000).toLocaleDateString();
+      if (dates[i] === d) streak++; else break;
+    }
+  }
+  document.getElementById('stat-streak').textContent = streak;
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+window.toggleSidebar = function() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+};
+window.selectTopic = selectTopic;
+window.pickRandom = pickRandom;
+window.setDiff = setDiff;
+window.toggleRecording = toggleRecording;
+window.playLast = playLast;
+window.downloadRec = downloadRec;
+window.toggleTag = toggleTag;
+window.saveSession = saveSession;
+window.deleteSession = deleteSession;
+window.loadHistory = loadHistory;
+window.filterTopics = filterTopics;
+
+buildTopics();
+loadHistory();
+</script>
+</body>
+</html>
